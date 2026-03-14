@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Poetry of Us | 21st Birthday Legacy Edition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --royal-purple: #4B3661;
+            --aesthetic-lavender: #735290;
+            --soft-lavender: #E6E6FA;
+            --gold-foil: #D4AF37;
+            --paper-cream: #fdfbf7;
+            --ribbon-red: #b30000;
+        }
+
+        body { 
+            background: radial-gradient(circle at center, #E6E6FA 0%, #B0A4C8 100%);
+            display: flex; justify-content: center; align-items: center; 
+            height: 100vh; margin: 0; overflow: hidden; font-family: 'Lora', serif; 
+        }
+
+        /* AMBIENT PETALS */
+        .petals-container { position: fixed; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; z-index: 1; }
+        .petal { position: absolute; background: #DCD0FF; border-radius: 150% 0 150% 0; opacity: 0.3; animation: drift 15s infinite linear; }
+        @keyframes drift {
+            0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+            100% { transform: translateY(110vh) translateX(100vw) rotate(720deg); opacity: 0; }
+        }
+
+        /* RIBBON SYSTEM */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--royal-purple); z-index: 1000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1.5s ease;
+        }
+        .ribbon-vertical { position: absolute; width: 60px; height: 100%; background: var(--ribbon-red); z-index: 1001; transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 25px rgba(0,0,0,0.6); }
+        .ribbon-horizontal { position: absolute; width: 100%; height: 60px; background: var(--ribbon-red); z-index: 1002; transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 25px rgba(0,0,0,0.6); }
+        .ribbon-bow { position: absolute; font-size: 6rem; z-index: 1003; transition: transform 0.8s ease; cursor: pointer; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5)); }
+        #start-btn { margin-top: 260px; padding: 18px 50px; font-family: 'Cinzel', serif; background: transparent; border: 2px solid var(--gold-foil); color: var(--gold-foil); font-size: 1.3rem; cursor: pointer; z-index: 1004; transition: all 0.4s; letter-spacing: 3px; }
+        #start-btn:hover { background: var(--gold-foil); color: var(--royal-purple); transform: scale(1.05); }
+
+        @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+
+        #flipbook { box-shadow: 0 70px 150px rgba(0,0,0,0.6); border-radius: 4px; display: none; z-index: 10; }
+
+        .page { 
+            background-color: var(--paper-cream); display: flex; flex-direction: column; 
+            padding: 75px 55px 95px 55px; box-sizing: border-box; position: relative; 
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            clip-path: polygon(0% 0.5%, 100% 0%, 99.5% 100%, 0.5% 99.5%);
+        }
+        .page-even { border-left: 1px solid rgba(0,0,0,0.05); box-shadow: inset 40px 0 60px -25px rgba(0,0,0,0.25); }
+        .page-odd { border-right: 1px solid rgba(0,0,0,0.05); box-shadow: inset -35px 0 50px -20px rgba(0,0,0,0.25); }
+
+        .cover { 
+            background: linear-gradient(135deg, #4B3661 0%, #735290 100%);
+            color: white; justify-content: center; align-items: center; 
+            border: 12px double var(--gold-foil); outline: 2px solid var(--gold-foil); outline-offset: -28px; 
+            clip-path: none !important; padding: 40px !important;
+        }
+        .cover h1 { 
+            font-family: 'Cinzel', serif; font-size: 2.2rem; text-align: center;
+            background: linear-gradient(90deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+            margin: 10px 0; line-height: 1.2;
+        }
+
+        .cover-image { 
+            width: auto; max-width: 85%; height: auto; max-height: 35vh; 
+            object-fit: contain; border: 4px solid var(--gold-foil); 
+            border-radius: 4px; margin: 20px 0; box-shadow: 0 15px 35px rgba(0,0,0,0.5); 
+        }
+
+        .page-header { position: absolute; top: 35px; width: 100%; left: 0; text-align: center; font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 6px; text-transform: uppercase; color: var(--aesthetic-lavender); opacity: 0.6; }
+        .page-footer { position: absolute; bottom: 40px; width: 100%; left: 0; text-align: center; font-family: 'Cinzel', serif; font-size: 1rem; color: #bbb; }
+
+        .photo-frame { position: relative; width: 100%; transition: transform 0.4s ease; display: flex; justify-content: center; margin-bottom: 25px; }
+        .chapter-image { width: 100%; height: auto; max-height: 230px; object-fit: contain; border: 12px solid white; box-shadow: 0 15px 35px rgba(0,0,0,0.3); transform: rotate(-1deg); }
+        .photo-frame::before, .photo-frame::after { content: ""; position: absolute; width: 25px; height: 25px; background-color: #1a1a1a; z-index: 10; clip-path: polygon(0 0, 100% 0, 0 100%); }
+        .photo-frame::before { top: -6px; left: -6px; }
+        .photo-frame::after { top: -6px; right: -6px; transform: rotate(90deg); }
+        
+        .chapter-text p:first-of-type::first-letter { font-family: 'Cinzel', serif; float: left; font-size: 4.2rem; line-height: 0.7; padding: 12px 15px 0 0; color: var(--aesthetic-lavender); }
+        h2 { font-family: 'Cinzel', serif; color: #1a1a1a; font-size: 1.5rem; text-align: center; margin: 0; letter-spacing: 2px; }
+        .chapter-subtitle { font-size: 1.1rem; font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--aesthetic-lavender); margin-bottom: 25px; display: block; text-align: center; font-weight: 600; }
+        .chapter-text { font-size: 0.88rem; text-align: justify; color: #2c2c2c; line-height: 1.95; flex-grow: 1; overflow: hidden; font-family: 'Lora', serif; }
+        .chapter-text p { margin-bottom: 15px; text-indent: 20px; }
+        .gold-divider { color: var(--gold-foil); text-align: center; font-size: 2.2rem; margin: 10px 0; opacity: 0.7; }
+        .index-list { list-style: none; padding: 0; font-size: 0.65rem; font-family: 'Cinzel', serif; }
+        .index-list li { display: flex; justify-content: space-between; border-bottom: 1px dotted #ccc; margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <div class="ribbon-vertical" id="rib-v"></div>
+        <div class="ribbon-horizontal" id="rib-h"></div>
+        <div class="ribbon-bow" id="rib-bow">🎀</div>
+        <h1 style="font-family: 'Cinzel', serif; color: var(--gold-foil); margin-top: -140px; z-index: 1005; font-size: 3.5rem;">The Poetry of Us</h1>
+        <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; color: white; opacity: 0.8; z-index: 1005; letter-spacing: 4px; font-size: 1.5rem;">A 21st Birthday Dedication</p>
+        <button id="start-btn">UNWRAP YOUR STORY</button>
+    </div>
+
+    <div class="petals-container" id="petals"></div>
+    <audio id="bg-music" loop><source src="audio/music.mp3" type="audio/mpeg"></audio>
+    <audio id="flip-sound"><source src="audio/flip.mp3" type="audio/mpeg"></audio>
+
+    <div id="flipbook">
+        
+        <div class="page cover">
+            <div style="font-size: 3.5rem; color: var(--gold-foil); margin-bottom: 10px;">♾️</div>
+            <h1>The Poetry of Us:<br>Twenty One Years of You</h1>
+            <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; letter-spacing: 5px; color: #E6E6FA; font-size: 1rem;">the sister i chose</p>
+            <img src="images/coverpage.png" alt="Cover" class="cover-image">
+            <div style="font-size: 2.5rem; color: var(--gold-foil);">𓇗</div>
+        </div>
+
+        <div class="page"></div> 
+
+        <div class="page" style="justify-content: center;">
+            <div class="page-header">The Poetry of Us</div>
+            <div style="text-align:center; color: var(--gold-foil); font-size: 2.5rem;">❀</div>
+            <h2>Prologue</h2><br>
+            <div class="chapter-text" style="text-align: center; font-style: italic; padding: 0 30px; font-size: 1.1rem; font-family: 'Cormorant Garamond', serif;">
+                <p>You have spent a lifetime lost in the ink of other worlds, turning the pages of beautiful stories written by strangers under distant stars.</p>
+                <p>But among all the heroes and poetic verses you’ve studied, there is one narrative that goes unwritten—a story not of blood, but of choice.</p>
+                <p>Here is a volume for the reader I love. A story where the ink is our laughter, and the pages are the twenty-one years you've graced this earth.</p>
+            </div>
+            <div class="page-footer">1</div>
+        </div>
+
+        <div class="page" style="justify-content: center; text-align: center;">
+            <div class="page-header">The Poetry of Us</div>
+            <div class="gold-divider">❦</div>
+            <h3 style="font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--aesthetic-lavender); font-size: 1.5rem;">Dedicated to</h3>
+            <h2 style="font-size: 2.5rem; margin: 20px 0;">Motuuuuu</h2>
+            <p style="padding: 0 40px; color: #555; font-size: 1.2rem; font-family: 'Cormorant Garamond', serif;">The sister by choice, the anchor in the storm, and the reason I believe in miracles.</p>
+            <div class="gold-divider">❦</div>
+            <div class="page-footer">2</div>
+        </div>
+
+        <div class="page">
+            <div class="page-header">The Poetry of Us</div>
+            <div style="margin-top: 5px; text-align: center;"><h2>Table of Contents</h2><div class="gold-divider" style="font-size: 1.2rem;">❧ ❁ ☙</div></div>
+            <ul class="index-list">
+                <li><span>Chapter 1: The Heavy Shadows</span><span>5</span></li>
+                <li><span>Chapter 2: A Bridge Built by Chance</span><span>7</span></li>
+                <li><span>Chapter 3: Architecture of a Sister</span><span>9</span></li>
+                <li><span>Chapter 4: A Beauty That Heals</span><span>11</span></li>
+                <li><span>Chapter 5: Compass in the Storm</span><span>13</span></li>
+                <li><span>Chapter 6: The Slap of Truth</span><span>15</span></li>
+                <li><span>Chapter 7: Loudest Cheerleader</span><span>17</span></li>
+                <li><span>Chapter 8: Inspiration Forged in Kindness</span><span>19</span></li>
+                <li><span>Chapter 9: Art of Your Empathy</span><span>21</span></li>
+                <li><span>Chapter 10: Invisible Thread of Us</span><span>23</span></li>
+                <li><span>Chapter 11: Sharp Wit, Soft Edges</span><span>25</span></li>
+                <li><span>Chapter 12: Echo of Your Laughter</span><span>27</span></li>
+                <li><span>Chapter 13: Grace in Mundane</span><span>29</span></li>
+                <li><span>Chapter 14: Fierce and Unyielding</span><span>31</span></li>
+                <li><span>Chapter 15: Shelter of Your Presence</span><span>33</span></li>
+                <li><span>Chapter 16: Mind Like a Labyrinth</span><span>35</span></li>
+                <li><span>Chapter 17: Tapestry of Shared Secrets</span><span>37</span></li>
+                <li><span>Chapter 18: Promise of Forever</span><span>39</span></li>
+                <li><span>Chapter 19: Twenty Chapters Behind Us</span><span>41</span></li>
+                <li><span>Chapter 20: To Twenty-One, To Infinity</span><span>43</span></li>
+                <li><span>Chapter 21: The Sun on Your Horizon</span><span>45</span></li>
+            </ul>
+            <div class="page-footer">3</div>
+        </div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 1</h2><span class="chapter-subtitle">The Heavy Shadows</span><div class="photo-frame"><img src="images/pic 1.jpg" class="chapter-image"></div><div class="chapter-text"><p>There are seasons in life that do not change with the calendar. They arrive unannounced, blanketing the world in a quiet, breathless winter of the soul. My first year of diploma was entirely engulfed in that kind of cold. The world had tilted on its axis, darkened by a profound loss that stripped colors from my days.</p></div><div class="page-footer">5</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>When you are submerged in that kind of mental grief, you do not look for lifelines. My mind had become a quiet, isolated room with the curtains drawn tight against the world. I had resigned myself to sitting in the dark, believing that the shadows were a permanent fixture of my story.</p><p>I didn't know then that the universe was conspiring to break open the windows. Destiny was weaving a delicate thread through the darkness. This is the prologue of us—a spark that ignited a lifetime of light.</p></div><div class="gold-divider">🌒</div><div class="page-footer">6</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 2</h2><span class="chapter-subtitle">A Bridge Built by Chance</span><div class="photo-frame"><img src="images/pic2.jpg" class="chapter-image"></div><div class="chapter-text"><p>Monumental moments rarely announce themselves. Our collision arrived disguised as a completely ordinary day. I remember the early days, the way you carried a radiant warmth that naturally drew people in. We were strangers standing on opposite sides of a bridge built by a mutual acquaintance.</p></div><div class="page-footer">7</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>Yet, there was an immediate spark of understanding in your eyes. That friend had no idea they were orchestrating fate. You stood steadily beside me until I realized I was no longer in the dark. That meeting was the universe handing me my sister. You were the bridge I needed to cross back into the light.</p></div><div class="gold-divider">🕊️</div><div class="page-footer">8</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 3</h2><span class="chapter-subtitle">Architecture of a Sister</span><div class="photo-frame"><img src="images/pic3.jpg" class="chapter-image"></div><div class="chapter-text"><p>Biology is often praised as the architect of family, but what we built is a masterpiece of choice. Our bond is an architecture forged from choice, from time, and from a fierce loyalty that blood alone could never guarantee. I do not remember the exact day the shift happened.</p></div><div class="page-footer">9</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>It was in the realization that I was reaching for my phone to tell you things before anyone else. Your presence began to feel like a shield against a heavy world. You became the person I didn't have to hide scars from. True family stands by your side when the ground shakes. And you have never moved.</p></div><div class="gold-divider">🏛️</div><div class="page-footer">10</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 4</h2><span class="chapter-subtitle">A Beauty That Heals</span><div class="photo-frame"><img src="images/pic4.jpg" class="chapter-image"></div><div class="chapter-text"><p>If I were an artist, I would try to capture the way the light catches your features. Your beauty is not merely physical; it is an atmosphere. It is the kind of aesthetic grace that does not need to shout. It simply radiates warmth, making the room feel warmer the moment you step into it.</p></div><div class="page-footer">11</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>There is a celestial quality to the way you carry yourself. Your eyes hold the depth of starlit nights, sparking with unspoken dreams. When you smile, it is as if the morning sun has decided to break through a gray winter. It reaches out and gently untangles the knots in my mind. At twenty-one, you are blooming into an absolute masterpiece.</p></div><div class="gold-divider">✨</div><div class="page-footer">12</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 5</h2><span class="chapter-subtitle">The Compass in the Storm</span><div class="photo-frame"><img src="images/pic5.jpg" class="chapter-image"></div><div class="chapter-text"><p>Behind your radiant exterior lies a mind that is formidable. You possess a cleverness that is sharp, quick, and illuminating. You analyze the world and map out hearts with precision. In moments of chaos, you have always been my compass, untangling the most complex problems.</p></div><div class="page-footer">13</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>I admire the landscape of your thoughts. You do not hand me the answers; instead, you guide me, asking the right questions until the fog clears. Your intellect is a steady beacon. You are the logic to my chaos, and the steady hand on the wheel when I forget how to drive.</p></div><div class="gold-divider">🧭</div><div class="page-footer">14</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 6</h2><span class="chapter-subtitle">The Slap of Truth</span><div class="photo-frame"><img src="images/pic6.jpg" class="chapter-image"></div><div class="chapter-text"><p>You have taught me that care sometimes arrives as a sharp wake-up call. While the rest of the world might look away when I stumble, you refuse to let me sabotage myself. You deliver the unapologetic slap of truth because you refuse to let me settle for less than I am capable of.</p></div><div class="page-footer">15</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>It takes a courageous amount of love to tell someone they are wrong. When I stray from the person I am meant to be, you are the grounding force that snaps me back to attention. That fierce correction is the ultimate proof of our bond. You slap sense into me because you never want to lose me to my own foolishness.</p></div><div class="gold-divider">✋</div><div class="page-footer">16</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 7</h2><span class="chapter-subtitle">The Loudest Cheerleader</span><div class="photo-frame"><img src="images/pic7.jpg" class="chapter-image"></div><div class="chapter-text"><p>While many watch from the sidelines, you have always been right there at the edge of the track, shouting my name. In a world that can often feel indifferent, you make every one of my wins feel like a global event. Your joy for me is louder than my own, celebrating my deeds with a pride that is humbling.</p></div><div class="page-footer">17</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>You turn my quiet successes into a symphony of "I knew you could do it." That belief is the fuel that keeps me moving forward. Thank you for being the voice that drowns out my doubts and the heart that celebrates my journey every single day. I walk with more confidence because of you.</p></div><div class="gold-divider">📣</div><div class="page-footer">18</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 8</h2><span class="chapter-subtitle">Inspiration Forged in Kindness</span><div class="photo-frame"><img src="images/pic8.jpg" class="chapter-image"></div><div class="chapter-text"><p>Inspiration is often sought in history books, but I found mine in the way you live. To watch you navigate the world is to watch a lesson in resilience and grace. You don't just talk about being a good person; you embody it in every interaction and every soft word offered.</p></div><div class="page-footer">19</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>You have been a silent mentor to me. By watching you, I have learned what it means to be strong without being cold, and kind without being weak. Your journey and hurdles have become the light I follow when I’m feeling lost. You aren’t just my sister; you are my hero.</p></div><div class="gold-divider">🌱</div><div class="page-footer">20</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 9</h2><span class="chapter-subtitle">The Art of Your Empathy</span><div class="photo-frame"><img src="images/pic9.jpg" class="chapter-image"></div><div class="chapter-text"><p>There is a specific kind of art in the way you care for people. It isn't just "being nice"; it’s a deep, soul-level empathy that allows you to feel the weight someone else is carrying. As my sister, you have held space for my emotions when they were too heavy for me to carry alone.</p></div><div class="page-footer">21</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>You have a way of listening that makes the world feel smaller and less frightening. Your caring is an action. You notice the one who is left out, the one who heals with a look. Your empathy is the silk that covers the jagged edges of the world. Your ability to feel for others is your greatest superpower.</p></div><div class="gold-divider">🤍</div><div class="page-footer">22</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 10</h2><span class="chapter-subtitle">The Invisible Thread of Us</span><div class="photo-frame"><img src="images/pic10.jpg" class="chapter-image"></div><div class="chapter-text"><p>We often talk about how we aren't "blood-related," but the more time passes, the more that distinction feels irrelevant. There is an invisible thread that connects us—a gravity that pulled us together during my darkest year and hasn't let go since. This thread is made of shared tears and late-night talks.</p></div><div class="page-footer">23</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>Being "non-blooded" makes our bond intentional. We chose this. We took fragments of our separate lives and decided to build a family out of them. You are my sister in every way that matters, tied by a recognition of souls. No matter where life takes us, that thread will always pull me back to you.</p></div><div class="gold-divider">🧵</div><div class="page-footer">24</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 11</h2><span class="chapter-subtitle">Sharp Wit and Soft Edges</span><div class="photo-frame"><img src="images/pic11.jpg" class="chapter-image"></div><div class="chapter-text"><p>One of the things I love most about you is the duality of your spirit. You possess a wit sharp as a blade—quick, clever, and hilariously sarcastic. You can read a situation and deliver a one-liner that clears the air in a heartbeat. You are brilliant, and your mind moves at a breathtaking pace.</p></div><div class="page-footer">25</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>But for all those sharp edges, your center is soft. The moment I am truly hurting, that sharpness vanishes, replaced by a tenderness that is pure and healing. You are the perfect balance of a warrior and a poet. You know when I need the blade of your wit and when I need the soft landing of your heart.</p></div><div class="gold-divider">⚖️</div><div class="page-footer">26</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 12</h2><span class="chapter-subtitle">The Echo of Your Laughter</span><div class="photo-frame"><img src="images/pic12.jpg" class="chapter-image"></div><div class="chapter-text"><p>When I was in depression, the world was silent. There was no color, and certainly no joy. But then came your laughter. It started as a distant echo and eventually became the soundtrack of my recovery. Your laugh is infectious, a bright sound that reminds me that life is still incredibly beautiful.</p></div><div class="page-footer">27</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>Every sharing of a ridiculous moment fades that old darkness. Your joy is a gift you give to everyone, but to me, it was a lifeline. May your life always be filled with the same vibrant laughter. It is the most beautiful sound I know, and it is the sound of my life starting over.</p></div><div class="gold-divider">🎐</div><div class="page-footer">28</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 13</h2><span class="chapter-subtitle">Grace in the Mundane</span><div class="photo-frame"><img src="images/pic13.jpg" class="chapter-image"></div><div class="chapter-text"><p>There is an aesthetic beauty in the way you live ordinary moments. Whether you’re just sitting with a cup of tea or walking down a busy street, you carry an effortless grace. You have an eye for the beautiful things in life, curating your world to reflect your inner peace.</p></div><div class="page-footer">29</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>You turn the "normal" into something cinematic. You’ve taught me that we don't need a grand occasion to appreciate beauty; we just need to look at the world through the same lens that you do. You find the art in the every day, making life feel like a continuous poem.</p></div><div class="gold-divider">☕</div><div class="page-footer">30</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 14</h2><span class="chapter-subtitle">Fierce and Unyielding</span><div class="photo-frame"><img src="images/pic14.jpg" class="chapter-image"></div><div class="chapter-text"><p>Don't let your beauty fool anyone—you are as fierce as a storm when it comes to the people you love. I have seen the way you protect your own, the way you stand your ground, and the unyielding strength you possess. There is a quiet power in your nature. You don't back down when things get tough.</p></div><div class="page-footer">31</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>That strength was what I leaned on when I didn't have any of my own. You were the anchor that held firm when life was a whirlwind. I know that as long as you are in my corner, I am safe. You are a warrior in a world of shadows, and I am honored to walk under your protection.</p></div><div class="gold-divider">🛡️</div><div class="page-footer">32</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 15</h2><span class="chapter-subtitle">Shelter of Your Presence</span><div class="photo-frame"><img src="images/pic15.jpg" class="chapter-image"></div><div class="chapter-text"><p>Sometimes, the world is just too much. The expectations and pressure can feel like a crushing weight. But the moment I talk to you, that weight lifts. There is a profound sense of "shelter" in your presence. With you, I don't have to be anything but myself. You are my safe harbor.</p></div><div class="page-footer">33</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>Your presence is a balm for the chaos. Thank you for being the one person I can always be myself with. You are the stillness in the middle of the noise. I find my center again whenever we speak. I am always here to provide that same shelter for you. My heart is your safe space.</p></div><div class="gold-divider">🏡</div><div class="page-footer">34</div></div>
+
+        <div class="page"><div class="page-header">The Poetry of Us</div><h2>Chapter 16</h2><span class="chapter-subtitle">Mind Like a Labyrinth</span><div class="photo-frame"><img src="images/pic16.jpg" class="chapter-image"></div><div class="chapter-text"><p>Your mind is an incredible thing to witness. It is a labyrinth of deep thoughts, complex emotions, and brilliant insights. You see the world in layers, noticing the things that others miss. Talking to you is like exploring a vast library where every book is a new perspective.</p></div><div class="page-footer">35</div></div>
+        <div class="page"><div class="page-header">The Poetry of Us</div><div style="margin-top:40px"></div><div class="chapter-text"><p>Your curiosity is infectious, and your insights are a source of wonder. Thank you for expanding my world and sharing the complexity of your thoughts. You taught me that questions are more important than answers. Your observations are the bridge to a deeper truth.</p></div><div class="gold-divider">🗝️</div><div class="page-footer">36</div></div>
+
+        <div class="page" style="justify-content: center;"><div class="page-header">The Poetry of Us</div><div class="gold-divider">💌</div><h2>Chapter 17</h2><span class="chapter-subtitle">A Tapestry of Shared Secrets</span><div class="chapter-text"><p>Our history is a tapestry woven with shared secrets and inside jokes. From the nicknames—like Motuuuuu—to the silent glances where we know exactly what the other is thinking, we built a language that belongs only to us. These memories are the bricks of the house we’ve built together.</p></div><div class="page-footer">37</div></div>
+        <div class="page" style="justify-content: center;"><div style="margin-top:20px"></div><div class="chapter-text"><p>Every laugh at a shared mistake makes our bond stronger. We have a vault of stories that no one else will ever fully understand. You are the keeper of my stories and the co-author of my favorite chapters. I cherish every single thread we have woven in our private, beautiful garden.</p></div><div class="gold-divider">❦</div><div class="page-footer">38</div></div>
+
+        <div class="page" style="justify-content: center;"><div class="page-header">The Poetry of Us</div><div class="gold-divider">⏳</div><h2>Chapter 18</h2><span class="chapter-subtitle">The Promise of Forever</span><div class="chapter-text"><p>As we stand here at your 21st year, I want to make a promise. The world will change, we will grow, but my loyalty to you is permanent. I never want to lose the bond we’ve built. I promise to be the brother who always answers, the one who always cheers for you and slaps you back to reality.</p></div><div class="page-footer">39</div></div>
+        <div class="page" style="justify-content: center;"><div style="margin-top:20px"></div><div class="chapter-text"><p>This isn't just a chapter; it’s a lifetime commitment. You are my sister, my choice, and my forever family. Our bond is an anchor that will hold fast through any storm. Thank you for choosing me to be your brother. I am yours forever through all the chapters we have yet to write.</p></div><div class="gold-divider">❦</div><div class="page-footer">40</div></div>
+
+        <div class="page" style="justify-content: center;"><div class="page-header">The Poetry of Us</div><div class="gold-divider">📖</div><h2>Chapter 19</h2><span class="chapter-subtitle">Twenty Chapters Behind Us</span><div class="chapter-text"><p>Think of everything you have accomplished in these first twenty years. You have grown from a girl into a formidable, beautiful, and brilliant woman. You have touched lives—especially mine—in ways you probably don't even fully realize. Looking back fills me with so much pride.</p></div><div class="page-footer">41</div></div>
+        <div class="page" style="justify-content: center;"><div style="margin-top:20px"></div><div class="chapter-text"><p>Every year has added a new layer of beauty to your soul. As you close these first two decades and open the 21st, know that your foundation is strong. The past 20 years were just training for the greatness ahead. You have walked through fire and come out like gold. You are brilliant.</p></div><div class="gold-divider">❦</div><div class="page-footer">42</div></div>
+
+        <div class="page" style="justify-content: center;"><div class="page-header">The Poetry of Us</div><div class="gold-divider">♾️</div><h2>Chapter 20</h2><span class="chapter-subtitle">To Twenty-One, To Infinity</span><div class="chapter-text"><p>And so, we arrive at Chapter Twenty. Twenty years of your light on this earth. Twenty years of you becoming the person I am so proud to call my sister. This is your milestone, your new beginning. Happy Birthday, Motuuuuu! May your year be as aesthetic and brilliant as you are.</p></div><div class="page-footer">43</div></div>
+        <div class="page" style="justify-content: center;"><div style="margin-top:20px"></div><div class="chapter-text"><p>You have changed my life for the better in ways I can never fully repay. Here is to the next twenty-one years, and the twenty-one after that. You are the sister I chose, and the best friend I didn't know I needed. The world is better because you are in it. May all your dreams find you.</p></div><div class="gold-divider">❦</div><div class="page-footer">44</div></div>
+
+        <div class="page" style="justify-content: center;"><div class="page-header">The Poetry of Us</div><div class="gold-divider">☀️</div><h2>Chapter 21</h2><span class="chapter-subtitle">The Sun on Your Horizon</span><div class="chapter-text"><p>Twenty-one is more than just a number; it is the moment the horizon finally opens up. You are no longer just a character in someone else's story; you are the undisputed author of your own. As you step into this new year, the world is waiting to be shaped by your kindness.</p></div><div class="page-footer">45</div></div>
+        <div class="page" style="justify-content: center;"><div style="margin-top:20px"></div><div class="chapter-text"><p>My only wish is that you see yourself the way I see you—unyielding and radiant. Know that my loyalty remains your constant anchor. I will be here to celebrate every new discovery and catch you if the winds get high. Happy Birthday, my dearest sister. The sun is rising on your time.</p></div><div class="gold-divider">❦</div><div class="page-footer">46</div></div>
+
+        <div class="page"></div> 
+
+        <div class="page"></div>
+        <div class="page cover" style="justify-content: center; text-align: center;">
+            <div style="font-size: 2.5rem; color: var(--gold-foil); margin-bottom: 20px;">❁</div>
+            <h2 style="color: #FDFBF7; border-bottom: 3px double var(--gold-foil); padding-bottom: 10px; display:inline-block; font-size: 2rem; font-family: 'Cinzel', serif;">Happy 21st Birthday, Motuuuuu!</h2>
+            <p style="font-family: 'Great Vibes', cursive; font-size: 2.3rem; color: white; margin-top: 30px;">To the sister who turned my world into poetry.</p>
+            <div style="margin-top: 40px;">
+                <p style="color: var(--soft-lavender); font-style: italic; font-size: 1rem;">May your next chapter be as radiant as the light you bring to mine.</p>
+                <p style="color: white; font-size: 1.6rem; font-family: 'Cinzel', serif; margin-top: 15px; letter-spacing: 2px; text-transform: uppercase;">LOVE, Rahul</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js"></script>
+    <script>
+        const music = document.getElementById('bg-music');
+        const flipSound = document.getElementById('flip-sound');
+        const overlay = document.getElementById('overlay');
+        const startBtn = document.getElementById('start-btn');
+        const flipbook = document.getElementById('flipbook');
+        const ribV = document.getElementById('rib-v');
+        const ribH = document.getElementById('rib-h');
+        const ribBow = document.getElementById('rib-bow');
+        const petalsContainer = document.getElementById('petals');
+
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            petal.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 15 + 10 + 'px';
+            petal.style.width = size; petal.style.height = size;
+            petal.style.animationDuration = Math.random() * 5 + 10 + 's';
+            petalsContainer.appendChild(petal);
+            setTimeout(() => petal.remove(), 15000);
+        }
+        setInterval(createPetal, 400);
+
+        startBtn.addEventListener('click', () => {
+            ribBow.style.transform = 'scale(0) rotate(360deg)';
+            ribV.style.transform = 'translateY(-100%)';
+            ribH.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    flipbook.style.display = 'block';
+                    music.volume = 0; music.play();
+                    let vol = 0;
+                    const fade = setInterval(() => {
+                        if (vol < 0.5) { vol += 0.05; music.volume = vol; }
+                        else clearInterval(fade);
+                    }, 100);
+                    initFlipbook();
+                }, 1000);
+            }, 800);
+        });
+
+        function initFlipbook() {
+            const pageFlip = new St.PageFlip(flipbook, { width: 450, height: 650, size: "fixed", showCover: true, usePortrait: false, drawShadow: true, flippingTime: 1200, maxShadowOpacity: 0.5 });
+            const pages = document.querySelectorAll('.page');
+            pages.forEach((page, index) => {
+                if (index % 2 === 0) page.classList.add('page-even');
+                else page.classList.add('page-odd');
+            });
+            pageFlip.loadFromHTML(pages);
+            pageFlip.on('flip', (e) => { flipSound.currentTime = 0; flipSound.play(); });
+        }
+    </script>
+</body>
+</html>
